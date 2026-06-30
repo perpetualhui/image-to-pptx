@@ -29,18 +29,22 @@ Before final reconstruction, record:
 - Report preference for multi-page jobs.
 - Raster exception candidates: photos, logos, maps, UI screenshots, dense screenshots, or texture-like assets.
 
+For multi-page or style-sensitive jobs, create a compact `pptx_spec_lock.md` or equivalent structured note. Re-read it before each page.
+
 ## Reconstruction Order
 
 1. Create or open a blank PPTX with the target slide size.
 2. Define the global typography scale and palette.
-3. Rebuild background bands, sections, cards, and layout grids with native shapes.
-4. Add native PowerPoint text boxes.
-5. Add native connectors and arrowheads.
-6. Add icons as native editable shapes/freeforms where practical.
-7. Add approved raster exceptions.
-8. Render or inspect previews.
-9. Validate the PPTX package.
-10. Deliver `.pptx`.
+3. Choose a style anchor page for multi-page batches.
+4. Rebuild background bands, sections, cards, and layout grids with native shapes.
+5. Add native PowerPoint text boxes.
+6. Add native connectors and arrowheads.
+7. Add icons as native editable shapes/freeforms where practical.
+8. Add approved raster exceptions.
+9. Render or inspect previews.
+10. Validate the PPTX package.
+11. Check quality metrics.
+12. Deliver `.pptx`.
 
 ## Text Boxes
 
@@ -56,6 +60,14 @@ Use independent text boxes for titles, numbers, badges, short labels, and proces
 - Do not insert SVG and ask PowerPoint to convert it.
 - Do not use SVG `<text>` or `<tspan>` as a text reconstruction layer.
 - If an SVG icon source exists, redraw it as native PowerPoint shapes/freeforms or use a documented raster exception.
+
+## Token-Saving Discipline
+
+- Lock global decisions once.
+- Reuse one icon library and typography scale.
+- Re-read the spec lock per page instead of restating all global rules in every prompt.
+- Summarize only page-specific changes after the lock is created.
+- Use `tools/validate_native_pptx.py` for package facts instead of spending model tokens recounting them.
 
 ## Validation Report
 

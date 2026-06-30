@@ -11,6 +11,13 @@ Use this skill to reconstruct slide-like visual inputs into native editable Powe
 
 The goal is not to place a full-slide screenshot into PowerPoint. The goal is to rebuild the slide with native PowerPoint objects: text boxes, paragraphs, shapes, connectors, icons, tables, charts when practical, and selectively used raster assets only when an object cannot reasonably be reconstructed.
 
+This skill intentionally borrows the useful parts of earlier local skills:
+
+- From `image-to-shape-safe-svg`: icon-retention gate, semantic icon matching, typography consistency, and one semantic paragraph per editable text object.
+- From `ppt-master`: spec-lock discipline, style anchors, sequential page consistency, quality gates, and token-saving execution structure.
+
+It does not borrow the SVG output path.
+
 ## Core Direction
 
 SVG is deprecated for this workflow.
@@ -147,19 +154,48 @@ Allowed raster exceptions:
 
 Do not use a full-slide screenshot as the base with editable text overlaid on top unless the user explicitly accepts a non-editable background compromise.
 
+## Native Icon Library
+
+Keep common business icons in this repository:
+
+```text
+assets/icons/native_icon_library.json
+assets/icons/semantic_icon_map.json
+tools/match_native_icon.py
+```
+
+Use the matcher for common concepts:
+
+```bash
+python tools/match_native_icon.py "automation workflow" --name-only
+python tools/match_native_icon.py "risk warning" --x 1.2 --y 0.8 --size 0.35 --color "#5A0FB4"
+```
+
+The matcher outputs native PPTX icon shape specs, not SVG. A PPTX builder should draw these specs as native shapes/freeforms.
+
+Rules:
+
+- Use matched icons for primary sections, modules, risks, capabilities, and conclusions.
+- If the user chooses `preserve_all`, rebuild every visible source icon that is reasonably reconstructable and report uncertain matches.
+- If the match is weak, use a simple native badge/marker or ask for confirmation instead of forcing a misleading icon.
+- Keep icon style consistent across the deck.
+
 ## Recommended Workflow
 
 1. Inspect source dimensions and composition.
 2. Classify complexity: simple, medium, complex, or very complex.
-3. Create a preflight note: slide count, text density, estimated icon count, object strategy, typography assumptions, icon-retention status, and report preference.
+3. Create a preflight note: slide count, text density, estimated icon count, object strategy, typography assumptions, icon-retention status, report preference, and raster exception candidates.
 4. Ask required preflight questions before final reconstruction.
-5. Choose a style anchor for multi-page batches.
-6. Rebuild each page with native PowerPoint objects.
-7. Use one native text box per semantic paragraph.
-8. Use the fixed typography scale across the page or batch.
-9. Render previews or inspect generated slides.
-10. Validate the PPTX structure with `tools/validate_native_pptx.py` when possible.
-11. Deliver the final `.pptx`.
+5. For multi-page or style-sensitive jobs, create a compact `pptx_spec_lock.md` or equivalent note.
+6. Choose a style anchor for multi-page batches.
+7. Re-read the spec lock before each page to avoid drift.
+8. Rebuild each page with native PowerPoint objects.
+9. Use one native text box per semantic paragraph.
+10. Use the fixed typography scale across the page or batch.
+11. Render previews or inspect generated slides.
+12. Validate the PPTX structure with `tools/validate_native_pptx.py` when possible.
+13. Score or self-check the result against `docs/quality-metrics.md`.
+14. Deliver the final `.pptx`.
 
 ## Validation Targets
 
@@ -179,10 +215,20 @@ Policy targets:
 - Icons follow the user's chosen retention strategy.
 - Report generation for multi-page jobs is approved before creation.
 
+Quality targets:
+
+- Visual fidelity: source-like titles, icons, text, shapes, and hierarchy.
+- Native text integrity: explanatory text remains paragraph-level editable PowerPoint text.
+- PPT365 native editability: text/shapes/connectors/icons remain editable where practical.
+- Human editability: objects are easy to select, align, adjust, and reuse.
+
 ## When To Use Which Reference
 
 - For native PPTX workflow rules, read `references/native-pptx-workflow.md`.
 - For text and typography rules, read `docs/native-text-policy.md`.
+- For common icons, read `docs/native-icon-library.md` and use `tools/match_native_icon.py`.
+- For process discipline and token-saving execution, read `docs/execution-discipline.md`.
+- For acceptance metrics, read `docs/quality-metrics.md`.
 - For automated checks, use `tools/validate_native_pptx.py`.
 
 ## Naming

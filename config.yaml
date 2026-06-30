@@ -47,7 +47,13 @@ native_pptx:
   prefer_native_shapes: true
   prefer_native_connectors: true
   prefer_native_text_boxes: true
+  use_spec_lock_for_multipage: true
+  re_read_spec_lock_per_page: true
+  choose_style_anchor_for_batch: true
 icon_policy:
+  native_icon_library: "assets/icons/native_icon_library.json"
+  semantic_icon_map: "assets/icons/semantic_icon_map.json"
+  icon_matcher_tool: "tools/match_native_icon.py"
   require_user_icon_retention_decision: true
   mandatory_question: "Do you want to preserve all source icons, or should decorative/repeated icons be simplified?"
   may_continue_without_answer: false
@@ -59,3 +65,16 @@ validation:
   validator: "tools/validate_native_pptx.py"
   hard_fail_on_embedded_svg: true
   warn_on_font_size_outside_scale: true
+quality_metrics:
+  visual_fidelity_min: 4
+  native_text_integrity_min: 5
+  ppt365_native_editability_min: 4
+  human_editability_min: 4
+process:
+  borrowed_from:
+    - "image-to-shape-safe-svg: icon gate, semantic icon map, typography discipline"
+    - "ppt-master: spec lock, style anchor, sequential consistency, quality gate"
+  token_saving:
+    lock_global_decisions_once: true
+    summarize_page_specific_differences_only: true
+    validate_with_scripts: true

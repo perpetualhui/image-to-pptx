@@ -36,7 +36,11 @@ def inspect_pptx(path: Path) -> dict:
         "manual_line_breaks": 0,
         "picture_shapes": 0,
         "embedded_svg_assets": 0,
+        "slides_with_text": 0,
+        "slides_with_pictures": 0,
+        "estimated_text_fragmentation_ratio": None,
         "explicit_font_sizes_outside_scale": [],
+        "quality_signals": {},
         "hard_errors": [],
         "policy_warnings": [],
     }
@@ -78,11 +82,17 @@ def inspect_pptx(path: Path) -> dict:
             root = read_xml(package, slide_name)
             if root is None:
                 continue
-            result["native_text_shapes"] += len(root.findall(".//p:sp[p:txBody]", NS))
-            result["picture_shapes"] += len(root.findall(".//p:pic", NS))
+            slide_text_shapes = len(root.findall(".//p:sp[p:txBody]", NS))
+            slide_pictures = len(root.findall(".//p:pic", NS))
+            result["native_text_shapes"] += slide_text_shapes
+            result["picture_shapes"] += slide_pictures
             result["text_paragraphs"] += len(root.findall(".//a:p", NS))
             result["text_runs"] += len(root.findall(".//a:r", NS))
             result["manual_line_breaks"] += len(root.findall(".//a:br", NS))
+            if slide_text_shapes:
+                result["slides_with_text"] += 1
+            if slide_pictures:
+                result["slides_with_pictures"] += 1
             for node in root.findall(".//a:rPr", NS) + root.findall(".//a:defRPr", NS):
                 raw = node.get("sz")
                 if not raw:
@@ -95,10 +105,21 @@ def inspect_pptx(path: Path) -> dict:
                     outside_sizes.add(size)
 
         result["explicit_font_sizes_outside_scale"] = sorted(outside_sizes)
+        if result["text_paragraphs"]:
+            result["estimated_text_fragmentation_ratio"] = round(result["native_text_shapes"] / result["text_paragraphs"], 3)
+        result["quality_signals"] = {
+            "native_text_present": result["native_text_shapes"] > 0,
+            "no_embedded_svg": result["embedded_svg_assets"] == 0,
+            "font_scale_clean": not outside_sizes,
+            "picture_heaviness": round(result["picture_shapes"] / max(result["slide_count"], 1), 3),
+            "text_box_density": round(result["native_text_shapes"] / max(result["slide_count"], 1), 3),
+        }
         if outside_sizes:
             result["policy_warnings"].append("font_sizes_outside_fixed_scale")
         if result["native_text_shapes"] == 0:
             result["policy_warnings"].append("no_native_text_shapes_detected")
+        if result["slide_count"] and result["slides_with_text"] < result["slide_count"]:
+            result["policy_warnings"].append("some_slides_have_no_native_text")
 
     return result
 
@@ -118,8 +139,10 @@ def main() -> int:
         print(f"  slide_count: {result['slide_count']}")
         print(f"  native_text_shapes: {result['native_text_shapes']}")
         print(f"  text_paragraphs: {result['text_paragraphs']}")
+        print(f"  estimated_text_fragmentation_ratio: {result['estimated_text_fragmentation_ratio']}")
         print(f"  embedded_svg_assets: {result['embedded_svg_assets']}")
         print(f"  explicit_font_sizes_outside_scale: {result['explicit_font_sizes_outside_scale']}")
+        print(f"  quality_signals: {result['quality_signals']}")
         print(f"  hard_errors: {result['hard_errors']}")
         print(f"  policy_warnings: {result['policy_warnings']}")
     return 1 if result["hard_errors"] else 0
