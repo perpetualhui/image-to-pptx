@@ -1,0 +1,8 @@
+interface:
+  display_name: "Image To PPTX"
+  short_description: "Rebuild images as native editable PowerPoint PPTX."
+  brand_color: "#5A0FB4"
+  default_prompt: "Use $image-to-pptx to rebuild these slide screenshots into a native editable PowerPoint deck."
+
+policy:
+  allow_implicit_invocation: true

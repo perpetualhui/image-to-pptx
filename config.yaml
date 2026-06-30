@@ -1,0 +1,61 @@
+version: "1.0.0"
+name: "image-to-pptx"
+default_output_dir: "pptx_native"
+delivery:
+  default_format: "pptx"
+  output_svg: false
+  output_zip_by_default: false
+  require_user_request_for_zip: true
+  ask_before_report_for_multipage: true
+  default_include_delivery_report: false
+  report_filename: "image_to_pptx_delivery_report.json"
+slide:
+  default_aspect_ratio: "16:9"
+  default_width_in: 13.333333
+  default_height_in: 7.5
+text:
+  native_powerpoint_text_boxes_required: true
+  one_semantic_paragraph_per_text_box: true
+  allow_svg_text: false
+  font_family: "Microsoft YaHei, Noto Sans SC, Arial, sans-serif"
+  default_font: "Microsoft YaHei"
+  allowed_font_sizes_pt:
+    - 18
+    - 13.5
+    - 12
+    - 10.5
+    - 9
+    - 7.5
+    - 6
+  font_size_mapping_pt:
+    page_title: 18
+    subtitle: 13.5
+    section_title: 13.5
+    module_title: 13.5
+    card_title: 13.5
+    main_body: 12
+    dense_body: 10.5
+    secondary_note: 9
+    caption: 9
+    legend: 9
+    fine_print: 7.5
+    compact_annotation: 6
+native_pptx:
+  no_svg_to_shape_pipeline: true
+  no_embedded_svg_media: true
+  no_full_slide_raster_fallback_without_approval: true
+  prefer_native_shapes: true
+  prefer_native_connectors: true
+  prefer_native_text_boxes: true
+icon_policy:
+  require_user_icon_retention_decision: true
+  mandatory_question: "Do you want to preserve all source icons, or should decorative/repeated icons be simplified?"
+  may_continue_without_answer: false
+  user_choices:
+    - preserve_all
+    - balanced
+    - minimal
+validation:
+  validator: "tools/validate_native_pptx.py"
+  hard_fail_on_embedded_svg: true
+  warn_on_font_size_outside_scale: true
