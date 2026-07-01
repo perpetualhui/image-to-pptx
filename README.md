@@ -1,68 +1,51 @@
 # Image To PPTX
 
-Convert slide-like images, screenshots, scanned slides, diagrams, and infographic pages into native editable PowerPoint `.pptx` files.
+Convert slide screenshots, diagrams, scanned slides, PDFs, and infographic pages into native editable PowerPoint `.pptx` files.
 
-This skill replaces the SVG-to-shape workflow for PowerPoint editing. It does not ask PowerPoint to guess text boxes from SVG text. Instead, it rebuilds the slide directly with native PowerPoint text boxes, shapes, connectors, and editable objects.
+This skill avoids the unreliable SVG-to-shape text path. It rebuilds text as real PowerPoint text boxes, shapes as native objects, connectors as editable lines, and common icons as native shape specs when practical.
 
-It borrows the useful parts of the older local SVG skill and `ppt-master`: semantic icon matching, icon-retention confirmation, spec-lock discipline, style anchors, quality gates, and fixed typography. It does not borrow the SVG output path.
-
-## Why Not SVG
-
-PowerPoint can insert SVG and convert SVG graphics into Office shapes, but that does not guarantee browser-style SVG text will become native multi-line PowerPoint text boxes. SVG `<text>` and `<tspan>` may be flattened, split, or lose line-break semantics after conversion.
-
-For editable PPT output, generate native PPTX directly.
-
-References:
-
-- [SlideModel: SVG in PowerPoint](https://slidemodel.com/svg-in-powerpoint/)
-- [svg2pptx on PyPI](https://pypi.org/project/svg2pptx/)
+There is one skill entrypoint: `$image-to-pptx`. The file `image-to-ppt-for-web.md` is a ChatGPT web upload prompt, not a second skill.
 
 ## Defaults
 
 - Output: `.pptx`
-- Default folder: `pptx_native/`
-- No SVG final output
-- No ZIP unless explicitly requested
-- Ask before multi-page delivery reports
-- Text: real PowerPoint text boxes
-- Paragraph policy: one semantic paragraph per editable text box
-- Font: Microsoft YaHei
-- Font-size scale: `18 / 13.5 / 12 / 10.5 / 9 / 7.5 / 6 pt`
-- Shared common icon library: `assets/icons/`
-- Quality metrics: visual fidelity, native text integrity, PPT365 editability, human editability
+- Folder: `pptx_native/`
+- No SVG output
+- No ZIP unless requested
+- Ask before multi-page validation reports
+- Ask icon retention before reconstruction
+- Text rule: one semantic paragraph per editable PowerPoint text box
+- Font scale: `18 / 13.5 / 12 / 10.5 / 9 / 7.5 / 6 pt`
 
 ## Usage
 
 ```text
 Use $image-to-pptx to rebuild these slide screenshots into a native editable PowerPoint deck.
-Do not use SVG. Each explanatory paragraph must be a real PowerPoint text box.
+Do not use SVG. Keep each explanatory paragraph as one real PowerPoint text box.
 ```
 
-Before conversion, ask the icon-retention question:
+For ChatGPT web, upload or paste `image-to-ppt-for-web.md` as the prompt guide.
+
+Required icon question:
 
 ```text
-Do you want me to preserve all source icons, or should decorative/repeated icons be simplified?
-Choices: preserve_all, balanced, minimal.
+Icon retention: preserve_all, balanced, or minimal?
 ```
 
-For multi-page conversion, ask whether to include a validation/delivery report.
+For multi-page jobs, also ask whether to include a validation or delivery report.
 
-## Validation
+## Tools
+
+Validate a generated deck:
 
 ```bash
 python tools/validate_native_pptx.py path/to/deck.pptx
 ```
 
-JSON output:
+Match a common icon:
 
 ```bash
-python tools/validate_native_pptx.py --json path/to/deck.pptx
-```
-
-Icon matching:
-
-```bash
-python tools/match_native_icon.py "自动化审批流程" --name-only
+python tools/match_native_icon.py "automated approval workflow" --name-only
 ```
 
 ## License

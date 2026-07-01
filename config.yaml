@@ -1,80 +1,27 @@
 version: "1.0.0"
 name: "image-to-pptx"
 default_output_dir: "pptx_native"
+single_skill_entrypoint: true
+web_prompt_file: "image-to-ppt-for-web.md"
+
 delivery:
-  default_format: "pptx"
-  output_svg: false
-  output_zip_by_default: false
-  require_user_request_for_zip: true
-  ask_before_report_for_multipage: true
-  default_include_delivery_report: false
-  report_filename: "image_to_pptx_delivery_report.json"
-slide:
-  default_aspect_ratio: "16:9"
-  default_width_in: 13.333333
-  default_height_in: 7.5
+  format: "pptx"
+  zip_by_default: false
+  ask_before_multipage_report: true
+
 text:
-  native_powerpoint_text_boxes_required: true
-  one_semantic_paragraph_per_text_box: true
-  allow_svg_text: false
-  font_family: "Microsoft YaHei, Noto Sans SC, Arial, sans-serif"
   default_font: "Microsoft YaHei"
-  allowed_font_sizes_pt:
-    - 18
-    - 13.5
-    - 12
-    - 10.5
-    - 9
-    - 7.5
-    - 6
-  font_size_mapping_pt:
-    page_title: 18
-    subtitle: 13.5
-    section_title: 13.5
-    module_title: 13.5
-    card_title: 13.5
-    main_body: 12
-    dense_body: 10.5
-    secondary_note: 9
-    caption: 9
-    legend: 9
-    fine_print: 7.5
-    compact_annotation: 6
-native_pptx:
-  no_svg_to_shape_pipeline: true
-  no_embedded_svg_media: true
-  no_full_slide_raster_fallback_without_approval: true
-  prefer_native_shapes: true
-  prefer_native_connectors: true
-  prefer_native_text_boxes: true
-  use_spec_lock_for_multipage: true
-  re_read_spec_lock_per_page: true
-  choose_style_anchor_for_batch: true
-icon_policy:
-  native_icon_library: "assets/icons/native_icon_library.json"
-  semantic_icon_map: "assets/icons/semantic_icon_map.json"
-  icon_matcher_tool: "tools/match_native_icon.py"
-  require_user_icon_retention_decision: true
-  mandatory_question: "Do you want to preserve all source icons, or should decorative/repeated icons be simplified?"
-  may_continue_without_answer: false
-  user_choices:
-    - preserve_all
-    - balanced
-    - minimal
+  native_text_boxes: true
+  one_semantic_paragraph_per_text_box: true
+  allowed_font_sizes_pt: [18, 13.5, 12, 10.5, 9, 7.5, 6]
+
+icons:
+  ask_retention_before_build: true
+  choices: ["preserve_all", "balanced", "minimal"]
+  library: "assets/icons/native_icon_library.json"
+  semantic_map: "assets/icons/semantic_icon_map.json"
+  matcher: "tools/match_native_icon.py"
+
 validation:
-  validator: "tools/validate_native_pptx.py"
-  hard_fail_on_embedded_svg: true
-  warn_on_font_size_outside_scale: true
-quality_metrics:
-  visual_fidelity_min: 4
-  native_text_integrity_min: 5
-  ppt365_native_editability_min: 4
-  human_editability_min: 4
-process:
-  borrowed_from:
-    - "image-to-shape-safe-svg: icon gate, semantic icon map, typography discipline"
-    - "ppt-master: spec lock, style anchor, sequential consistency, quality gate"
-  token_saving:
-    lock_global_decisions_once: true
-    summarize_page_specific_differences_only: true
-    validate_with_scripts: true
+  tool: "tools/validate_native_pptx.py"
+  embedded_svg_assets_must_be_zero: true

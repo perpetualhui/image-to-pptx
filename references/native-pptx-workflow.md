@@ -43,7 +43,7 @@ For multi-page or style-sensitive jobs, create a compact `pptx_spec_lock.md` or 
 8. Add approved raster exceptions.
 9. Render or inspect previews.
 10. Validate the PPTX package.
-11. Check quality metrics.
+11. Run the short quality check when the job is complex or multi-page.
 12. Deliver `.pptx`.
 
 ## Text Boxes
@@ -61,13 +61,13 @@ Use independent text boxes for titles, numbers, badges, short labels, and proces
 - Do not use SVG `<text>` or `<tspan>` as a text reconstruction layer.
 - If an SVG icon source exists, redraw it as native PowerPoint shapes/freeforms or use a documented raster exception.
 
-## Token-Saving Discipline
+## Token Discipline
 
 - Lock global decisions once.
 - Reuse one icon library and typography scale.
 - Re-read the spec lock per page instead of restating all global rules in every prompt.
 - Summarize only page-specific changes after the lock is created.
-- Use `tools/validate_native_pptx.py` for package facts instead of spending model tokens recounting them.
+- Use `tools/validate_native_pptx.py` for package facts.
 
 ## Validation Report
 
